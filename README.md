@@ -25,55 +25,66 @@ Sistema web de gestão administrativa desenvolvido em Node.js, Express e Postgre
 
 ## Como executar localmente do zero
 
-### 1. Instalar dependências
+No Windows, abra a pasta `administracao-loja-x` no VS Code e selecione **Terminal → Novo Terminal**. Use o PowerShell na pasta que contém `package.json`. Os passos 1 e 2 preparam a primeira execução. Nas próximas vezes, comece pelo passo 3.
 
-```bash
-npm install
+### 1. Verificar o Node.js e instalar as dependências
+
+```powershell
+node -v
+npm.cmd -v
 ```
 
-### 2. Configurar variáveis de ambiente
+Se algum comando não for reconhecido ou se a versão do Node.js for anterior à 20, instale a versão LTS com o comando abaixo. Depois, reabra o VS Code e confira as versões novamente.
 
-Copie `.env.example` para `.env`:
-
-```bash
-cp .env.example .env
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e
 ```
 
-No `.env`, ajuste `DATABASE_URL` e gere um `JWT_SECRET` aleatório:
+Com o Node.js e o npm disponíveis, instale as dependências do projeto, incluindo o PostgreSQL de desenvolvimento.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```powershell
+npm.cmd ci
 ```
 
-### 3. Iniciar o banco PostgreSQL local de desenvolvimento
+### 2. Configurar o ambiente local
 
-Em um terminal dedicado, inicie o banco embutido da nova versão (isolado na pasta `.devdb/`, porta `55433`, banco `administracao_loja_x`):
+O bloco abaixo cria o arquivo `.env` a partir de `.env.example`, que já aponta para o banco local, e gera uma chave de sessão aleatória. Se você já tem um `.env`, confira se `DATABASE_URL` aponta para o banco local indicado em `.env.example`.
 
-```bash
-npm run dev:db
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    $chave = node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+    (Get-Content .env.example -Encoding utf8) -replace '^JWT_SECRET=.*', "JWT_SECRET=$chave" |
+        Set-Content .env -Encoding utf8
+}
 ```
 
-### 4. Criar a estrutura do banco e iniciar o sistema
+### 3. Iniciar o PostgreSQL no primeiro terminal
 
-Em outro terminal:
-
-```bash
-npm start
+```powershell
+npm.cmd run dev:db
 ```
 
-O comando `npm start` executa automaticamente `npm run db:init` (`prestart`) para criar/verificar as tabelas em `sql/schema.sql` e sobe o servidor.
+Aguarde a mensagem **PostgreSQL de desenvolvimento rodando na porta 55433**. Deixe esse terminal aberto. O banco `administracao_loja_x` guarda os dados na pasta `.devdb/`.
 
-- Painel web: <http://localhost:3000>
-- Verificação de saúde: <http://localhost:3000/health>
+### 4. Iniciar o servidor Node.js no segundo terminal
 
-### 5. Primeiro acesso e primeiro cadastro
+Clique no **+** do terminal do VS Code. Na mesma pasta do projeto, execute:
 
-1. Ao abrir <http://localhost:3000> com o banco vazio, o sistema exibe automaticamente a tela **Configuração do primeiro acesso** para cadastrar o usuário administrador inicial.
-2. Caso prefira criar usuários manualmente via terminal:
-   ```bash
-   npm run user:create -- "Administrador" admin@exemplo.com "SenhaForte@2026" admin
-   ```
-3. Após entrar no painel, utilize os módulos (como **Irmãos**, **Sessões**, **Financeiro**, **Livro de Atas** ou **Loja**) para registrar os primeiros dados do zero.
+```powershell
+npm.cmd start
+```
+
+O comando prepara as tabelas e inicia o servidor. Mantenha os dois terminais abertos enquanto usa o site. Para verificar se o servidor está respondendo, abra a [página de saúde](http://localhost:3000/health).
+
+### 5. Abrir o site e entrar no painel
+
+Abra [http://localhost:3000](http://localhost:3000) no navegador. O servidor Node.js serve tanto a tela de acesso quanto o painel. Com o banco vazio, aparece **Configuração do primeiro acesso**. Cadastre o primeiro administrador para entrar no painel. Depois que você sair da conta, o mesmo endereço abrirá o login.
+
+Você também pode criar o administrador pelo terminal depois de iniciar o banco e preparar as tabelas. Substitua o nome, o e-mail e a senha do exemplo.
+
+```powershell
+npm.cmd run user:create -- "Administrador" admin@exemplo.com "SenhaForte@2026" admin
+```
 
 ---
 
