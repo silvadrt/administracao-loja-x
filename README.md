@@ -25,7 +25,7 @@ Sistema web de gestão administrativa desenvolvido em Node.js, Express e Postgre
 
 ## Como executar localmente do zero
 
-No Windows, abra a pasta `administracao-loja-x` no VS Code e selecione **Terminal → Novo Terminal**. Use o PowerShell na pasta que contém `package.json`. Os passos 1 e 2 preparam a primeira execução. Nas próximas vezes, comece pelo passo 3.
+No Windows, abra a pasta `administracao-loja-x` no VS Code e selecione **Terminal → Novo Terminal**. Use o Prompt de Comando (CMD) ou o PowerShell na pasta que contém `package.json`. Os passos 1 e 2 preparam a primeira execução. Nas próximas vezes, comece pelo passo 3.
 
 ### 1. Verificar o Node.js e instalar as dependências
 
@@ -51,11 +51,7 @@ npm.cmd ci
 O bloco abaixo cria o arquivo `.env` a partir de `.env.example`, que já aponta para o banco local, e gera uma chave de sessão aleatória. Se você já tem um `.env`, confira se `DATABASE_URL` aponta para o banco local indicado em `.env.example`.
 
 ```powershell
-if (-not (Test-Path -LiteralPath .env)) {
-    $chave = node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-    (Get-Content .env.example -Encoding utf8) -replace '^JWT_SECRET=.*', "JWT_SECRET=$chave" |
-        Set-Content .env -Encoding utf8
-}
+node -e "const fs = require('fs'); if (fs.existsSync('.env')) console.log('.env ja existe'); else fs.writeFileSync('.env', fs.readFileSync('.env.example', 'utf8').replace(/^JWT_SECRET=.*/m, 'JWT_SECRET=' + require('crypto').randomBytes(48).toString('hex')), {flag:'wx'})"
 ```
 
 ### 3. Iniciar o PostgreSQL no primeiro terminal
